@@ -8,12 +8,12 @@
 
 ## 👤 Información del Estudiante
 
-| Campo    | Detalle                        |
-|----------|--------------------------------|
-| **Nombre**   | Tu Nombre Completo         |
-| **Programa** | Ingeniería de Software     |
-| **Materia**  | Construcción de Algoritmos |
-| **Parcial**  | Segundo Parcial            |
+| Campo    | Detalle                             |
+|----------|-------------------------------------|
+| **Nombre**   | Wilson David Velasquez Lopez    |
+| **Programa** | Ingeniería de Software          |
+| **Materia**  | Construcción de Algoritmos      |
+| **Parcial**  | Momento Evaluativo 2            |
 
 ---
 
@@ -66,37 +66,10 @@ calculadora-fisica-nombre-apellido/
 
 ## 🚀 Instrucciones para ejecutar
 
-### Opción 1 — Abrir directamente (más fácil)
-1. Descarga o clona este repositorio
-2. Abre el archivo `index.html` con cualquier navegador web moderno
-3. ¡Listo! No requiere instalación adicional ni servidor
+Copia el siguiente link y pégalo en tu navegador predeterminado.
 
-### Opción 2 — Clonar con Git
-```bash
-# 1. Clonar el repositorio
-git clone https://github.com/TU_USUARIO/calculadora-fisica-nombre-apellido.git
+link: https://mrleanvid.github.io/calculadora-fisica-Wilson-Velasquez/
 
-# 2. Entrar a la carpeta
-cd calculadora-fisica-nombre-apellido
-
-# 3. Abrir index.html en el navegador
-# En Windows:
-start index.html
-
-# En Mac:
-open index.html
-
-# En Linux:
-xdg-open index.html
-```
-
-### Opción 3 — Ver en línea (GitHub Pages)
-Si el repositorio tiene GitHub Pages activado, la calculadora está disponible en:
-```
-https://TU_USUARIO.github.io/calculadora-fisica-nombre-apellido/
-```
-
----
 
 ## 🎨 Diseño
 
