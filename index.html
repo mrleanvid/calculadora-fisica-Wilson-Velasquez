@@ -1,0 +1,1140 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Calculadora de Magnitudes Físicas</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    /* ── Estilos adicionales no cubiertos por style.css ── */
+    .result-value small { font-size: 14px; color: var(--brown-500); }
+    .result-formula { font-size: 11px; color: var(--brown-400); display:block; margin-top:4px; font-family:'Fira Code',monospace; }
+  </style>
+  <style>
+    /* Variables CSS duplicadas aquí para compatibilidad con el HTML inline */
+    :root {
+      --beige-50:  #fdf8f3;
+      --beige-100: #f5ead8;
+      --beige-200: #e8d5b7;
+      --beige-300: #d4b896;
+      --brown-400: #a0785a;
+      --brown-500: #7d5c42;
+      --brown-600: #5c4030;
+      --brown-700: #3d2b1f;
+      --brown-800: #2a1d14;
+      --brown-900: #1a110c;
+      --cream:     #faf6ef;
+      --white:     #ffffff;
+      --black:     #0f0a07;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--cream);
+      color: var(--brown-800);
+      min-height: 100vh;
+    }
+
+    ::-webkit-scrollbar { width: 8px; }
+    ::-webkit-scrollbar-track { background: var(--beige-100); }
+    ::-webkit-scrollbar-thumb { background: var(--brown-400); border-radius: 4px; }
+
+    /* ── HEADER ── */
+    .header {
+      background: var(--brown-800);
+      padding: 0;
+      position: sticky; top: 0; z-index: 200;
+      border-bottom: 3px solid var(--brown-400);
+    }
+    .header-inner {
+      max-width: 1200px; margin: 0 auto;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 14px 32px;
+    }
+    .header-logo {
+      font-family: 'Playfair Display', serif;
+      font-size: 20px; font-weight: 800; color: var(--beige-100);
+      display: flex; align-items: center; gap: 12px;
+    }
+    .logo-icon {
+      width: 40px; height: 40px; border-radius: 10px;
+      background: linear-gradient(135deg, var(--brown-400), var(--beige-300));
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px;
+    }
+    .header-nav {
+      display: flex; gap: 6px; flex-wrap: wrap;
+    }
+    .nav-pill {
+      padding: 5px 14px; border-radius: 20px; font-size: 12px; font-weight: 500;
+      color: var(--beige-200); cursor: pointer; transition: all 0.2s;
+      border: 1px solid transparent;
+      background: none; font-family: 'Inter', sans-serif;
+    }
+    .nav-pill:hover { background: rgba(255,255,255,0.1); border-color: var(--beige-300); color: var(--white); }
+
+    /* ── HERO ── */
+    .hero {
+      background: linear-gradient(135deg, var(--brown-800) 0%, var(--brown-700) 50%, var(--brown-600) 100%);
+      padding: 80px 32px;
+      text-align: center;
+      position: relative; overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23a0785a' fill-opacity='0.1'%3E%3Ccircle cx='30' cy='30' r='2'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+      pointer-events: none;
+    }
+    .hero-inner { max-width: 700px; margin: 0 auto; position: relative; }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: rgba(160,120,90,0.25); border: 1px solid var(--brown-400);
+      color: var(--beige-200); border-radius: 20px; padding: 6px 18px;
+      font-size: 12px; font-weight: 600; margin-bottom: 24px;
+      letter-spacing: 1px; text-transform: uppercase;
+    }
+    .hero h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(32px, 5vw, 52px); font-weight: 800;
+      color: var(--white); line-height: 1.2; margin-bottom: 16px;
+    }
+    .hero h1 span { color: var(--beige-300); }
+    .hero p { color: var(--beige-200); font-size: 15px; line-height: 1.8; margin-bottom: 12px; }
+    .student-name {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: var(--brown-400); color: var(--white);
+      border-radius: 8px; padding: 8px 20px; font-weight: 600; font-size: 14px;
+      margin-top: 8px;
+    }
+
+    /* ── TABS ── */
+    .tabs-container {
+      max-width: 1200px; margin: 0 auto; padding: 40px 24px 0;
+    }
+    .tabs-header {
+      display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 32px;
+      border-bottom: 2px solid var(--beige-200); padding-bottom: 0;
+    }
+    .tab-btn {
+      padding: 10px 20px; border-radius: 8px 8px 0 0;
+      font-size: 13px; font-weight: 600; cursor: pointer;
+      border: none; border-bottom: 3px solid transparent;
+      background: transparent; font-family: 'Inter', sans-serif;
+      color: var(--brown-500); transition: all 0.2s;
+      display: flex; align-items: center; gap: 7px;
+      margin-bottom: -2px;
+    }
+    .tab-btn:hover { color: var(--brown-700); background: var(--beige-100); }
+    .tab-btn.active {
+      color: var(--brown-800); border-bottom-color: var(--brown-600);
+      background: var(--beige-50);
+    }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+
+    /* ── CALCULADORA GRID ── */
+    .calc-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 20px; padding-bottom: 60px;
+    }
+
+    /* ── CARD ── */
+    .calc-card {
+      background: var(--white);
+      border: 1px solid var(--beige-200);
+      border-radius: 16px; overflow: hidden;
+      transition: all 0.3s ease;
+      box-shadow: 0 2px 12px rgba(60,30,10,0.06);
+    }
+    .calc-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 40px rgba(60,30,10,0.12);
+      border-color: var(--brown-300);
+    }
+    .card-header {
+      padding: 20px 22px 16px;
+      border-bottom: 1px solid var(--beige-100);
+      display: flex; align-items: flex-start; gap: 14px;
+    }
+    .card-icon {
+      width: 46px; height: 46px; border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px; flex-shrink: 0;
+      background: linear-gradient(135deg, var(--beige-100), var(--beige-200));
+    }
+    .card-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 16px; font-weight: 700; color: var(--brown-800); margin-bottom: 4px;
+    }
+    .card-formula {
+      font-family: 'Fira Code', monospace;
+      font-size: 12px; color: var(--brown-500);
+      background: var(--beige-50); padding: 3px 10px; border-radius: 6px;
+      display: inline-block;
+    }
+    .card-body { padding: 20px 22px; }
+
+    .input-group { margin-bottom: 14px; }
+    .input-label {
+      display: block; font-size: 12px; font-weight: 600;
+      color: var(--brown-600); margin-bottom: 5px; letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+    .input-wrap { position: relative; }
+    .calc-input {
+      width: 100%; padding: 10px 48px 10px 14px;
+      border: 1.5px solid var(--beige-200); border-radius: 9px;
+      font-size: 14px; font-family: 'Inter', sans-serif;
+      background: var(--beige-50); color: var(--brown-800);
+      transition: all 0.2s; outline: none;
+    }
+    .calc-input:focus { border-color: var(--brown-400); background: var(--white); box-shadow: 0 0 0 3px rgba(160,120,90,0.12); }
+    .calc-input::placeholder { color: var(--beige-300); }
+    .input-unit {
+      position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+      font-size: 12px; font-weight: 600; color: var(--brown-400);
+      font-family: 'Fira Code', monospace; pointer-events: none;
+    }
+
+    .calc-btn {
+      width: 100%; padding: 12px;
+      background: linear-gradient(135deg, var(--brown-700), var(--brown-600));
+      color: var(--white); border: none; border-radius: 10px;
+      font-size: 14px; font-weight: 600; cursor: pointer;
+      font-family: 'Inter', sans-serif; transition: all 0.2s;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      margin-top: 4px;
+    }
+    .calc-btn:hover { background: linear-gradient(135deg, var(--brown-800), var(--brown-700)); transform: translateY(-1px); }
+    .calc-btn:active { transform: translateY(0); }
+
+    .result-box {
+      margin-top: 14px; padding: 14px 16px;
+      border-radius: 10px; font-size: 14px; line-height: 1.6;
+      display: none; animation: fadeIn 0.3s ease;
+    }
+    .result-box.success {
+      background: linear-gradient(135deg, #f5ead8, #fdf8f3);
+      border: 1px solid var(--brown-400); color: var(--brown-800);
+      display: block;
+    }
+    .result-box.error {
+      background: #fff5f5; border: 1px solid #ffb3b3;
+      color: #8b2020; display: block;
+    }
+    .result-value {
+      font-family: 'Playfair Display', serif;
+      font-size: 22px; font-weight: 700; color: var(--brown-700);
+      display: block; margin-bottom: 2px;
+    }
+    .result-label { font-size: 12px; color: var(--brown-500); }
+
+    @keyframes fadeIn { from { opacity:0; transform:translateY(4px); } to { opacity:1; transform:translateY(0); } }
+
+    /* ── SECCION GITHUB ── */
+    .github-section {
+      max-width: 860px; margin: 0 auto; padding: 0 24px 80px;
+    }
+    .github-hero {
+      background: linear-gradient(135deg, var(--brown-800), var(--brown-700));
+      border-radius: 20px; padding: 40px; margin-bottom: 32px;
+      text-align: center; color: var(--white);
+    }
+    .github-hero h2 { font-family: 'Playfair Display', serif; font-size: 28px; margin-bottom: 10px; }
+    .github-hero p  { color: var(--beige-200); font-size: 14px; }
+
+    .step-card {
+      background: var(--white); border: 1px solid var(--beige-200);
+      border-radius: 16px; padding: 28px; margin-bottom: 16px;
+      display: flex; gap: 20px; align-items: flex-start;
+      transition: all 0.2s; box-shadow: 0 2px 8px rgba(60,30,10,0.05);
+    }
+    .step-card:hover { border-color: var(--brown-400); box-shadow: 0 6px 24px rgba(60,30,10,0.1); }
+    .step-num {
+      min-width: 48px; height: 48px; border-radius: 14px;
+      background: linear-gradient(135deg, var(--brown-700), var(--brown-500));
+      color: var(--white); display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 18px; flex-shrink: 0;
+      font-family: 'Playfair Display', serif;
+    }
+    .step-body h3 { font-size: 16px; font-weight: 700; color: var(--brown-800); margin-bottom: 6px; }
+    .step-body p  { font-size: 13px; color: var(--brown-500); line-height: 1.8; }
+
+    .code-snippet {
+      background: var(--brown-900); border-radius: 10px; padding: 16px 20px;
+      font-family: 'Fira Code', monospace; font-size: 13px; color: var(--beige-200);
+      margin-top: 12px; line-height: 1.8; overflow-x: auto;
+      border: 1px solid var(--brown-700);
+      position: relative;
+    }
+    .code-snippet .cmt { color: var(--brown-400); }
+    .code-snippet .cmd { color: #c3e88d; }
+    .code-snippet .str { color: var(--beige-300); }
+
+    .copy-snippet {
+      position: absolute; top: 10px; right: 10px;
+      background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2);
+      color: var(--beige-200); border-radius: 6px; padding: 3px 10px;
+      font-size: 11px; cursor: pointer; font-family: 'Inter', sans-serif;
+      font-weight: 600; transition: all 0.2s;
+    }
+    .copy-snippet:hover { background: rgba(255,255,255,0.2); }
+
+    .tip-box {
+      background: var(--beige-50); border: 1px solid var(--beige-200);
+      border-left: 4px solid var(--brown-400);
+      border-radius: 0 10px 10px 0; padding: 14px 18px;
+      font-size: 13px; color: var(--brown-600); line-height: 1.7;
+      margin-top: 12px;
+    }
+
+    .readme-box {
+      background: var(--brown-900); border-radius: 14px; padding: 24px;
+      font-family: 'Fira Code', monospace; font-size: 12.5px;
+      color: var(--beige-200); line-height: 1.9;
+      border: 1px solid var(--brown-700); margin-top: 12px;
+    }
+    .md-h1  { color: var(--beige-100); font-size: 15px; font-weight: 700; }
+    .md-h2  { color: var(--beige-300); font-size: 13px; font-weight: 600; }
+    .md-li  { color: var(--beige-200); }
+    .md-cmt { color: var(--brown-400); }
+
+    /* ── SEPARADOR ── */
+    .divider {
+      height: 1px; background: linear-gradient(90deg, transparent, var(--beige-300), transparent);
+      margin: 40px 0;
+    }
+
+    /* ── FOOTER ── */
+    .footer {
+      background: var(--brown-900); color: var(--brown-400);
+      text-align: center; padding: 24px;
+      font-size: 12px; border-top: 2px solid var(--brown-700);
+    }
+
+    /* ── TOAST ── */
+    .toast {
+      position: fixed; bottom: 28px; right: 28px;
+      background: var(--brown-700); color: var(--white);
+      padding: 12px 22px; border-radius: 10px; font-weight: 600; font-size: 13px;
+      display: flex; align-items: center; gap: 8px;
+      transform: translateY(80px); opacity: 0; transition: all 0.3s; z-index: 999;
+      box-shadow: 0 8px 30px rgba(60,30,10,0.3);
+    }
+    .toast.show { transform: translateY(0); opacity: 1; }
+
+    /* ── NUMERO CARD ── */
+    .card-num {
+      position: absolute; top: 14px; right: 16px;
+      font-size: 11px; font-weight: 700; color: var(--beige-300);
+      font-family: 'Fira Code', monospace;
+      background: var(--beige-100); padding: 2px 8px; border-radius: 20px;
+    }
+
+    /* ── RESPONSIVE ── */
+  </style>
+</head>
+<body>
+
+<div id="toast" class="toast">✓ Copiado al portapapeles</div>
+
+<!-- ═══════════════ HEADER ═══════════════ -->
+<header class="header">
+  <div class="header-inner">
+    <div class="header-logo">
+      <div class="logo-icon">⚛️</div>
+      Calc. Física
+    </div>
+    <nav class="header-nav">
+      <button class="nav-pill" onclick="switchTab('calculadora')">🔢 Calculadora</button>
+      <button class="nav-pill" onclick="switchTab('github')">🐙 Guía GitHub</button>
+    </nav>
+  </div>
+</header>
+
+<!-- ═══════════════ HERO ═══════════════ -->
+<section class="hero">
+  <div class="hero-inner">
+    <div class="hero-badge">⚗️ &nbsp; Ingeniería de Software · Construcción de Algoritmos</div>
+    <h1>Calculadora de<br><span>Magnitudes Físicas</span></h1>
+    <p>10 operaciones físicas fundamentales con validación de datos y presentación de resultados.<br>HTML · CSS · JavaScript</p>
+    <div class="student-name">
+      👤 &nbsp; [Tu Nombre Completo Aquí]
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ TABS ═══════════════ -->
+<div class="tabs-container">
+  <div class="tabs-header">
+    <button class="tab-btn active" id="tab-calculadora" onclick="switchTab('calculadora')">
+      🔢 Calculadora (10 fórmulas)
+    </button>
+    <button class="tab-btn" id="tab-github" onclick="switchTab('github')">
+      🐙 Guía paso a paso — GitHub
+    </button>
+  </div>
+
+  <!-- ══ TAB 1: CALCULADORA ══ -->
+  <div class="tab-content active" id="content-calculadora">
+    <div class="calc-grid">
+
+      <!-- 1. VELOCIDAD -->
+      <div class="calc-card" style="position:relative;">
+        <span class="card-num">#01</span>
+        <div class="card-header">
+          <div class="card-icon">🚀</div>
+          <div>
+            <div class="card-title">Velocidad</div>
+            <span class="card-formula">v = d / t</span>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="input-group">
+            <label class="input-label">Distancia (d)</label>
+            <div class="input-wrap">
+              <input class="calc-input" id="v-d" type="number" placeholder="0.00" step="any">
+              <span class="input-unit">m</span>
+            </div>
+          </div>
+          <div class="input-group">
+            <label class="input-label">Tiempo (t)</label>
+            <div class="input-wrap">
+              <input class="calc-input" id="v-t" type="number" placeholder="0.00" step="any">
+              <span class="input-unit">s</span>
+            </div>
+          </div>
+          <button class="calc-btn" onclick="calcVelocidad()">⚡ Calcular</button>
+          <div class="result-box" id="v-result"></div>
+        </div>
+      </div>
+
+      <!-- 2. ACELERACION -->
+      <div class="calc-card" style="position:relative;">
+        <span class="card-num">#02</span>
+        <div class="card-header">
+          <div class="card-icon">📈</div>
+          <div>
+            <div class="card-title">Aceleración</div>
+            <span class="card-formula">a = Δv / Δt</span>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="input-group">
+            <label class="input-label">Velocidad Final (vf)</label>
+            <div class="input-wrap">
+              <input class="calc-input" id="a-vf" type="number" placeholder="0.00" step="any">
+              <span class="input-unit">m/s</span>
+            </div>
+          </div>
+          <div class="input-group">
+            <label class="input-label">Velocidad Inicial (vi)</label>
+            <div class="input-wrap">
+              <input class="calc-input" id="a-vi" type="number" placeholder="0.00" step="any">
+              <span class="input-unit">m/s</span>
+            </div>
+          </div>
+          <div class="input-group">
+            <label class="input-label">Tiempo (Δt)</label>
+            <div class="input-wrap">
+              <input class="calc-input" id="a-t" type="number" placeholder="0.00" step="any">
+              <span class="input-unit">s</span>
+            </div>
+          </div>
+          <button class="calc-btn" onclick="calcAceleracion()">⚡ Calcular</button>
+          <div class="result-box" id="a-result"></div>
+        </div>
+      </div>
+
+      <!-- 3. FUERZA -->
+      <div class="calc-card" style="position:relative;">
+        <span class="card-num">#03</span>
+        <div class="card-header">
+          <div class="card-icon">💪</div>
+          <div>
+            <div class="card-title">Fuerza</div>
+            <span class="card-formula">F = m · a</span>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="input-group">
+            <label class="input-label">Masa (m)</label>
+            <div class="input-wrap">
+              <input class="calc-input" id="f-m" type="number" placeholder="0.00" step="any">
+              <span class="input-unit">kg</span>
+            </div>
+          </div>
+          <div class="input-group">
+            <label class="input-label">Aceleración (a)</label>
+            <div class="input-wrap">
+              <input class="calc-input" id="f-a" type="number" placeholder="0.00" step="any">
+              <span class="input-unit">m/s²</span>
+            </div>
+          </div>
+          <button class="calc-btn" onclick="calcFuerza()">⚡ Calcular</button>
+          <div class="result-box" id="f-result"></div>
+        </div>
+      </div>
+
+      <!-- 4. TRABAJO -->
+      <div class="calc-card" style="position:relative;">
+        <span class="card-num">#04</span>
+        <div class="card-header">
+          <div class="card-icon">🔧</div>
+          <div>
+            <div class="card-title">Trabajo</div>
+            <span class="card-formula">W = F · d · cos(θ)</span>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="input-group">
+            <label class="input-label">Fuerza (F)</label>
+            <div class="input-wrap">
+              <input class="calc-input" id="w-f" type="number" placeholder="0.00" step="any">
+              <span class="input-unit">N</span>
+            </div>
+          </div>
+          <div class="input-group">
+            <label class="input-label">Distancia (d)</label>
+            <div class="input-wrap">
+              <input class="calc-input" id="w-d" type="number" placeholder="0.00" step="any">
+              <span class="input-unit">m</span>
+            </div>
+          </div>
+          <div class="input-group">
+            <label class="input-label">Ángulo θ</label>
+            <div class="input-wrap">
+              <input class="calc-input" id="w-ang" type="number" placeholder="0.00" step="any">
+              <span class="input-unit">°</span>
+            </div>
+          </div>
+          <button class="calc-btn" onclick="calcTrabajo()">⚡ Calcular</button>
+          <div class="result-box" id="w-result"></div>
+        </div>
+      </div>
+
+      <!-- 5. ENERGIA CINETICA -->
+      <div class="calc-card" style="position:relative;">
+        <span class="card-num">#05</span>
+        <div class="card-header">
+          <div class="card-icon">⚡</div>
+          <div>
+            <div class="card-title">Energía Cinética</div>
+            <span class="card-formula">K = ½ · m · v²</span>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="input-group">
+            <label class="input-label">Masa (m)</label>
+            <div class="input-wrap">
+              <input class="calc-input" id="k-m" type="number" placeholder="0.00" step="any">
+              <span class="input-unit">kg</span>
+            </div>
+          </div>
+          <div class="input-group">
+            <label class="input-label">Velocidad (v)</label>
+            <div class="input-wrap">
+              <input class="calc-input" id="k-v" type="number" placeholder="0.00" step="any">
+              <span class="input-unit">m/s</span>
+            </div>
+          </div>
+          <button class="calc-btn" onclick="calcEcinetica()">⚡ Calcular</button>
+          <div class="result-box" id="k-result"></div>
+        </div>
+      </div>
+
+      <!-- 6. ENERGIA POTENCIAL -->
+      <div class="calc-card" style="position:relative;">
+        <span class="card-num">#06</span>
+        <div class="card-header">
+          <div class="card-icon">🌍</div>
+          <div>
+            <div class="card-title">Energía Potencial Gravitatoria</div>
+            <span class="card-formula">U = m · g · h</span>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="input-group">
+            <label class="input-label">Masa (m)</label>
+            <div class="input-wrap">
+              <input class="calc-input" id="u-m" type="number" placeholder="0.00" step="any">
+              <span class="input-unit">kg</span>
+            </div>
+          </div>
+          <div class="input-group">
+            <label class="input-label">Gravedad (g)</label>
+            <div class="input-wrap">
+              <input class="calc-input" id="u-g" type="number" placeholder="9.81" step="any" value="9.81">
+              <span class="input-unit">m/s²</span>
+            </div>
+          </div>
+          <div class="input-group">
+            <label class="input-label">Altura (h)</label>
+            <div class="input-wrap">
+              <input class="calc-input" id="u-h" type="number" placeholder="0.00" step="any">
+              <span class="input-unit">m</span>
+            </div>
+          </div>
+          <button class="calc-btn" onclick="calcEpotencial()">⚡ Calcular</button>
+          <div class="result-box" id="u-result"></div>
+        </div>
+      </div>
+
+      <!-- 7. DENSIDAD -->
+      <div class="calc-card" style="position:relative;">
+        <span class="card-num">#07</span>
+        <div class="card-header">
+          <div class="card-icon">🧪</div>
+          <div>
+            <div class="card-title">Densidad</div>
+            <span class="card-formula">ρ = m / V</span>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="input-group">
+            <label class="input-label">Masa (m)</label>
+            <div class="input-wrap">
+              <input class="calc-input" id="d-m" type="number" placeholder="0.00" step="any">
+              <span class="input-unit">kg</span>
+            </div>
+          </div>
+          <div class="input-group">
+            <label class="input-label">Volumen (V)</label>
+            <div class="input-wrap">
+              <input class="calc-input" id="d-v" type="number" placeholder="0.00" step="any">
+              <span class="input-unit">m³</span>
+            </div>
+          </div>
+          <button class="calc-btn" onclick="calcDensidad()">⚡ Calcular</button>
+          <div class="result-box" id="d-result"></div>
+        </div>
+      </div>
+
+      <!-- 8. PRESION -->
+      <div class="calc-card" style="position:relative;">
+        <span class="card-num">#08</span>
+        <div class="card-header">
+          <div class="card-icon">🌡️</div>
+          <div>
+            <div class="card-title">Presión</div>
+            <span class="card-formula">P = F / A</span>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="input-group">
+            <label class="input-label">Fuerza (F)</label>
+            <div class="input-wrap">
+              <input class="calc-input" id="p-f" type="number" placeholder="0.00" step="any">
+              <span class="input-unit">N</span>
+            </div>
+          </div>
+          <div class="input-group">
+            <label class="input-label">Área (A)</label>
+            <div class="input-wrap">
+              <input class="calc-input" id="p-a" type="number" placeholder="0.00" step="any">
+              <span class="input-unit">m²</span>
+            </div>
+          </div>
+          <button class="calc-btn" onclick="calcPresion()">⚡ Calcular</button>
+          <div class="result-box" id="p-result"></div>
+        </div>
+      </div>
+
+      <!-- 9. CARGA ELECTRICA -->
+      <div class="calc-card" style="position:relative;">
+        <span class="card-num">#09</span>
+        <div class="card-header">
+          <div class="card-icon">⚡</div>
+          <div>
+            <div class="card-title">Carga Eléctrica</div>
+            <span class="card-formula">q = I · t</span>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="input-group">
+            <label class="input-label">Corriente (I)</label>
+            <div class="input-wrap">
+              <input class="calc-input" id="q-i" type="number" placeholder="0.00" step="any">
+              <span class="input-unit">A</span>
+            </div>
+          </div>
+          <div class="input-group">
+            <label class="input-label">Tiempo (t)</label>
+            <div class="input-wrap">
+              <input class="calc-input" id="q-t" type="number" placeholder="0.00" step="any">
+              <span class="input-unit">s</span>
+            </div>
+          </div>
+          <button class="calc-btn" onclick="calcCarga()">⚡ Calcular</button>
+          <div class="result-box" id="q-result"></div>
+        </div>
+      </div>
+
+      <!-- 10. LEY DE OHM -->
+      <div class="calc-card" style="position:relative;">
+        <span class="card-num">#10</span>
+        <div class="card-header">
+          <div class="card-icon">🔌</div>
+          <div>
+            <div class="card-title">Ley de Ohm</div>
+            <span class="card-formula">V = I · R</span>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="input-group">
+            <label class="input-label">Corriente (I)</label>
+            <div class="input-wrap">
+              <input class="calc-input" id="o-i" type="number" placeholder="0.00" step="any">
+              <span class="input-unit">A</span>
+            </div>
+          </div>
+          <div class="input-group">
+            <label class="input-label">Resistencia (R)</label>
+            <div class="input-wrap">
+              <input class="calc-input" id="o-r" type="number" placeholder="0.00" step="any">
+              <span class="input-unit">Ω</span>
+            </div>
+          </div>
+          <button class="calc-btn" onclick="calcOhm()">⚡ Calcular</button>
+          <div class="result-box" id="o-result"></div>
+        </div>
+      </div>
+
+    </div><!-- /calc-grid -->
+  </div><!-- /tab calculadora -->
+
+  <!-- ══ TAB 2: GITHUB ══ -->
+  <div class="tab-content" id="content-github">
+    <div class="github-section">
+
+      <div class="github-hero">
+        <div style="font-size:48px; margin-bottom:16px;">🐙</div>
+        <h2>Guía: Subir tu proyecto a GitHub</h2>
+        <p>Paso a paso para cumplir las condiciones de entrega del parcial.<br>Repositorio: <code style="background:rgba(255,255,255,0.15); padding:2px 8px; border-radius:5px; font-family:'Fira Code',monospace;">calculadora-fisica-nombre-apellido</code></p>
+      </div>
+
+      <!-- PASO 0: Crear cuenta -->
+      <div class="step-card">
+        <div class="step-num">0</div>
+        <div class="step-body">
+          <h3>🔐 Crear cuenta en GitHub (si no tienes)</h3>
+          <p>Ve a <strong>github.com</strong> y haz clic en <em>"Sign up"</em>. Usa tu correo universitario. Una vez creada tu cuenta, verifica tu correo.</p>
+          <div class="tip-box">
+            💡 <strong>Tip:</strong> Usa un nombre de usuario profesional, ya que este perfil puede ser tu portafolio al graduarte.
+          </div>
+        </div>
+      </div>
+
+      <!-- PASO 1: Crear repositorio -->
+      <div class="step-card">
+        <div class="step-num">1</div>
+        <div class="step-body">
+          <h3>📁 Crear el repositorio en GitHub</h3>
+          <p>En GitHub, haz clic en el botón verde <strong>"New"</strong> (o el ícono <strong>"+"</strong> → <em>New repository</em>). Configura así:</p>
+          <div style="margin-top: 12px; display: grid; gap: 8px;">
+            <div style="background:var(--beige-50); border:1px solid var(--beige-200); border-radius:8px; padding:10px 14px; font-size:13px;">
+              <strong style="color:var(--brown-600);">Repository name:</strong>
+              <code style="font-family:'Fira Code',monospace; color:var(--brown-800); margin-left:8px;">calculadora-fisica-tunombre-tuapellido</code>
+            </div>
+            <div style="background:var(--beige-50); border:1px solid var(--beige-200); border-radius:8px; padding:10px 14px; font-size:13px;">
+              <strong style="color:var(--brown-600);">Visibility:</strong>
+              <span style="color:var(--brown-800); margin-left:8px;">✅ Public</span>
+            </div>
+            <div style="background:var(--beige-50); border:1px solid var(--beige-200); border-radius:8px; padding:10px 14px; font-size:13px;">
+              <strong style="color:var(--brown-600);">Add README:</strong>
+              <span style="color:var(--brown-800); margin-left:8px;">✅ Marcarlo</span>
+            </div>
+          </div>
+          <p style="margin-top:10px;">Luego haz clic en <strong>"Create repository"</strong> 🎉</p>
+        </div>
+      </div>
+
+      <!-- PASO 2: Instalar Git -->
+      <div class="step-card">
+        <div class="step-num">2</div>
+        <div class="step-body">
+          <h3>💻 Instalar Git en tu computador</h3>
+          <p>Descarga Git desde <strong>git-scm.com</strong> e instálalo. Para verificar que quedó instalado, abre la terminal (cmd o PowerShell en Windows) y escribe:</p>
+          <div class="code-snippet" style="position:relative;">
+            <button class="copy-snippet" onclick="copySnippet(this, 'git --version')">Copiar</button>
+            <span class="cmd">git --version</span>
+            <br><span class="cmt"># Debe mostrar algo como: git version 2.x.x</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- PASO 3: Configurar Git -->
+      <div class="step-card">
+        <div class="step-num">3</div>
+        <div class="step-body">
+          <h3>⚙️ Configurar tu identidad en Git</h3>
+          <p>Solo se hace una vez. Abre la terminal y ejecuta estos comandos con tu nombre y correo de GitHub:</p>
+          <div class="code-snippet" style="position:relative;">
+            <button class="copy-snippet" onclick="copySnippet(this, 'git config --global user.name \"Tu Nombre\"\ngit config --global user.email \"tuemail@gmail.com\"')">Copiar</button>
+            <span class="cmd">git config --global user.name <span class="str">"Tu Nombre Completo"</span></span>
+            <br><span class="cmd">git config --global user.email <span class="str">"tuemail@correo.com"</span></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- PASO 4: Preparar archivos -->
+      <div class="step-card">
+        <div class="step-num">4</div>
+        <div class="step-body">
+          <h3>📂 Preparar tus archivos del proyecto</h3>
+          <p>Crea una carpeta en tu computador con el nombre del repositorio. Dentro coloca los 3 archivos que pide el profesor:</p>
+          <div style="margin-top:12px; display:grid; gap:8px;">
+            <div style="background:var(--beige-50); border:1px solid var(--beige-200); border-radius:8px; padding:10px 14px; font-size:13px; display:flex; align-items:center; gap:10px;">
+              <span style="font-size:18px;">📄</span>
+              <div>
+                <code style="font-family:'Fira Code',monospace; color:var(--brown-700); font-weight:600;">index.html</code>
+                <span style="color:var(--brown-400); font-size:12px; margin-left:8px;">— La calculadora completa</span>
+              </div>
+            </div>
+            <div style="background:var(--beige-50); border:1px solid var(--beige-200); border-radius:8px; padding:10px 14px; font-size:13px; display:flex; align-items:center; gap:10px;">
+              <span style="font-size:18px;">🎨</span>
+              <div>
+                <code style="font-family:'Fira Code',monospace; color:var(--brown-700); font-weight:600;">style.css</code>
+                <span style="color:var(--brown-400); font-size:12px; margin-left:8px;">— Estilos (puedes crear uno separado)</span>
+              </div>
+            </div>
+            <div style="background:var(--beige-50); border:1px solid var(--beige-200); border-radius:8px; padding:10px 14px; font-size:13px; display:flex; align-items:center; gap:10px;">
+              <span style="font-size:18px;">⚙️</span>
+              <div>
+                <code style="font-family:'Fira Code',monospace; color:var(--brown-700); font-weight:600;">script.js</code>
+                <span style="color:var(--brown-400); font-size:12px; margin-left:8px;">— JavaScript (puedes separarlo del HTML)</span>
+              </div>
+            </div>
+          </div>
+          <div class="tip-box" style="margin-top:12px;">
+            💡 <strong>Tip:</strong> El profesor pide index.html, style.css y script.js por separado. Puedes tomar el código de la calculadora y dividirlo en esos 3 archivos.
+          </div>
+        </div>
+      </div>
+
+      <!-- PASO 5: README -->
+      <div class="step-card">
+        <div class="step-num">5</div>
+        <div class="step-body">
+          <h3>📝 Editar el README.md</h3>
+          <p>El profesor pide un README con: nombre completo, descripción del proyecto e instrucciones para ejecutar. Usa esta plantilla:</p>
+          <div class="readme-box">
+            <span class="md-h1"># Calculadora de Magnitudes Físicas</span><br><br>
+            <span class="md-h2">## Información del Estudiante</span><br>
+            <span class="md-li">- **Nombre:** Tu Nombre Completo</span><br>
+            <span class="md-li">- **Programa:** Ingeniería de Software</span><br>
+            <span class="md-li">- **Materia:** Construcción de Algoritmos</span><br><br>
+            <span class="md-h2">## Descripción</span><br>
+            <span class="md-li">Calculadora web que implementa 10 magnitudes</span><br>
+            <span class="md-li">físicas fundamentales usando HTML, CSS y JavaScript.</span><br>
+            <span class="md-li">Incluye validación de datos y presentación de resultados.</span><br><br>
+            <span class="md-h2">## Fórmulas incluidas</span><br>
+            <span class="md-li">1. Velocidad (v = d / t)</span><br>
+            <span class="md-li">2. Aceleración (a = Δv / Δt)</span><br>
+            <span class="md-li">3. Fuerza (F = m · a)</span><br>
+            <span class="md-li">4. Trabajo (W = F · d · cos θ)</span><br>
+            <span class="md-li">5. Energía Cinética (K = ½mv²)</span><br>
+            <span class="md-li">6. Energía Potencial (U = mgh)</span><br>
+            <span class="md-li">7. Densidad (ρ = m / V)</span><br>
+            <span class="md-li">8. Presión (P = F / A)</span><br>
+            <span class="md-li">9. Carga Eléctrica (q = I · t)</span><br>
+            <span class="md-li">10. Ley de Ohm (V = I · R)</span><br><br>
+            <span class="md-h2">## Instrucciones para ejecutar</span><br>
+            <span class="md-li">1. Clona el repositorio o descarga los archivos</span><br>
+            <span class="md-li">2. Abre `index.html` en cualquier navegador</span><br>
+            <span class="md-li">3. ¡No requiere instalación adicional!</span><br>
+          </div>
+          <button class="calc-btn" style="margin-top:12px; width:auto; padding: 10px 20px;" onclick="copyReadme()">
+            📋 Copiar README completo
+          </button>
+        </div>
+      </div>
+
+      <!-- PASO 6: Git commands -->
+      <div class="step-card">
+        <div class="step-num">6</div>
+        <div class="step-body">
+          <h3>🚀 Subir los archivos con Git</h3>
+          <p>Abre la terminal, navega a tu carpeta del proyecto y ejecuta estos comandos en orden:</p>
+          <div class="code-snippet" style="position:relative;">
+            <button class="copy-snippet" onclick="copySnippet(this, 'cd ruta/a/tu/carpeta\ngit init\ngit add .\ngit commit -m \"Primer commit: Calculadora de Magnitudes Fisicas\"\ngit branch -M main\ngit remote add origin https://github.com/TU_USUARIO/calculadora-fisica-tunombre-tuapellido.git\ngit push -u origin main')">Copiar todo</button>
+            <span class="cmt"># 1. Entrar a la carpeta del proyecto</span><br>
+            <span class="cmd">cd ruta/a/tu/carpeta</span><br><br>
+            <span class="cmt"># 2. Inicializar Git</span><br>
+            <span class="cmd">git init</span><br><br>
+            <span class="cmt"># 3. Agregar todos los archivos</span><br>
+            <span class="cmd">git add .</span><br><br>
+            <span class="cmt"># 4. Hacer el primer commit</span><br>
+            <span class="cmd">git commit -m <span class="str">"Primer commit: Calculadora de Magnitudes Fisicas"</span></span><br><br>
+            <span class="cmt"># 5. Renombrar rama principal</span><br>
+            <span class="cmd">git branch -M main</span><br><br>
+            <span class="cmt"># 6. Conectar con GitHub (reemplaza TU_USUARIO y el nombre del repo)</span><br>
+            <span class="cmd">git remote add origin https://github.com/<span class="str">TU_USUARIO</span>/calculadora-fisica-<span class="str">nombre-apellido</span>.git</span><br><br>
+            <span class="cmt"># 7. Subir los archivos</span><br>
+            <span class="cmd">git push -u origin main</span>
+          </div>
+          <div class="tip-box">
+            💡 <strong>¿Dónde encuentro la URL del repositorio?</strong> En tu repositorio de GitHub, haz clic en el botón verde <strong>"Code"</strong> y copia la URL HTTPS.
+          </div>
+        </div>
+      </div>
+
+      <!-- PASO 7: GitHub Pages -->
+      <div class="step-card">
+        <div class="step-num">7</div>
+        <div class="step-body">
+          <h3>🌐 (Bonus) Publicar con GitHub Pages</h3>
+          <p>Para tener un enlace web real de tu calculadora:</p>
+          <div style="margin-top:12px; display:grid; gap:8px;">
+            <div style="background:var(--beige-50); border:1px solid var(--beige-200); border-radius:8px; padding:10px 14px; font-size:13px; display:flex; gap:10px;">
+              <span style="color:var(--brown-500); font-weight:700; min-width:22px;">1.</span>
+              <span>Ve a tu repositorio en GitHub → pestaña <strong>Settings</strong></span>
+            </div>
+            <div style="background:var(--beige-50); border:1px solid var(--beige-200); border-radius:8px; padding:10px 14px; font-size:13px; display:flex; gap:10px;">
+              <span style="color:var(--brown-500); font-weight:700; min-width:22px;">2.</span>
+              <span>En el menú lateral → <strong>Pages</strong></span>
+            </div>
+            <div style="background:var(--beige-50); border:1px solid var(--beige-200); border-radius:8px; padding:10px 14px; font-size:13px; display:flex; gap:10px;">
+              <span style="color:var(--brown-500); font-weight:700; min-width:22px;">3.</span>
+              <span>En <em>Source</em> → selecciona <strong>main</strong> → carpeta <strong>/ (root)</strong> → Save</span>
+            </div>
+            <div style="background:var(--beige-50); border:1px solid var(--beige-200); border-radius:8px; padding:10px 14px; font-size:13px; display:flex; gap:10px;">
+              <span style="color:var(--brown-500); font-weight:700; min-width:22px;">4.</span>
+              <span>Tu link será: <code style="font-family:'Fira Code',monospace; color:var(--brown-700);">https://tuusuario.github.io/calculadora-fisica-nombre-apellido/</code></span>
+            </div>
+          </div>
+          <div class="tip-box" style="margin-top:12px;">
+            🌟 <strong>Envía este link al docente</strong> para demostrar que tu proyecto funciona en línea. ¡Suma puntos extra!
+          </div>
+        </div>
+      </div>
+
+      <!-- Checklist -->
+      <div style="background: var(--brown-800); border-radius:16px; padding:28px; color:var(--white);">
+        <h3 style="font-family:'Playfair Display',serif; font-size:20px; margin-bottom:20px; color:var(--beige-200);">✅ Checklist de entrega</h3>
+        <div style="display:grid; gap:10px;">
+          <label style="display:flex; align-items:center; gap:12px; cursor:pointer; font-size:14px; color:var(--beige-200);">
+            <input type="checkbox" style="width:18px;height:18px;accent-color:var(--brown-400);"> index.html con las 10 calculadoras funcionando
+          </label>
+          <label style="display:flex; align-items:center; gap:12px; cursor:pointer; font-size:14px; color:var(--beige-200);">
+            <input type="checkbox" style="width:18px;height:18px;accent-color:var(--brown-400);"> style.css separado
+          </label>
+          <label style="display:flex; align-items:center; gap:12px; cursor:pointer; font-size:14px; color:var(--beige-200);">
+            <input type="checkbox" style="width:18px;height:18px;accent-color:var(--brown-400);"> script.js separado
+          </label>
+          <label style="display:flex; align-items:center; gap:12px; cursor:pointer; font-size:14px; color:var(--beige-200);">
+            <input type="checkbox" style="width:18px;height:18px;accent-color:var(--brown-400);"> Repositorio nombrado: calculadora-fisica-nombre-apellido
+          </label>
+          <label style="display:flex; align-items:center; gap:12px; cursor:pointer; font-size:14px; color:var(--beige-200);">
+            <input type="checkbox" style="width:18px;height:18px;accent-color:var(--brown-400);"> README.md con nombre, descripción e instrucciones
+          </label>
+          <label style="display:flex; align-items:center; gap:12px; cursor:pointer; font-size:14px; color:var(--beige-200);">
+            <input type="checkbox" style="width:18px;height:18px;accent-color:var(--brown-400);"> Repositorio público en GitHub
+          </label>
+          <label style="display:flex; align-items:center; gap:12px; cursor:pointer; font-size:14px; color:var(--beige-200);">
+            <input type="checkbox" style="width:18px;height:18px;accent-color:var(--brown-400);"> Enlace enviado antes del Jueves 22 de mayo, 22:00 hrs
+          </label>
+        </div>
+      </div>
+
+    </div>
+  </div><!-- /tab github -->
+
+</div><!-- /tabs-container -->
+
+<!-- FOOTER -->
+<footer class="footer">
+  Ingeniería de Software &nbsp;·&nbsp; Construcción de Algoritmos &nbsp;·&nbsp; Calculadora de Magnitudes Físicas
+</footer>
+
+<!-- ═══════ JAVASCRIPT EXTERNO ═══════ -->
+<script src="script.js"></script>
+<!-- Script auxiliar eliminado — toda la lógica está en script.js -->
+<script>
+  // ── Compatibilidad: showResult redefinido para el HTML actual ──
+  function showResult(id, value, unit, formula) {
+    const box = document.getElementById(id);
+    if (isNaN(value) || !isFinite(value)) {
+      box.className = 'result-box error';
+      box.innerHTML = '⚠️ <strong>Error:</strong> Resultado inválido. Verifica los valores ingresados.';
+      return;
+    }
+    box.className = 'result-box success';
+    box.innerHTML =
+      '<span class="result-label">Resultado</span>' +
+      '<span class="result-value">' + value.toFixed(4) + ' <small style="font-size:14px;color:var(--brown-500);">' + unit + '</small></span>' +
+      '<span class="result-label" style="font-size:11px;margin-top:4px;display:block;opacity:0.7;">' + formula + '</span>';
+  }
+
+  function showError(id, msg) {
+    const box = document.getElementById(id);
+    box.className = 'result-box error';
+    box.innerHTML = '⚠️ <strong>Error:</strong> ' + msg;
+  }
+
+  function validateInputs(ids) {
+    for (let id of ids) {
+      const v = document.getElementById(id).value.trim();
+      if (v === '' || v === null) return false;
+    }
+    return true;
+  }
+
+  // ── 1. VELOCIDAD ────────────────────────────────────────
+  function calcVelocidad() {
+    if (!validateInputs(['v-d','v-t'])) { showError('v-result','Todos los campos son obligatorios.'); return; }
+    const d = getVal('v-d'), t = getVal('v-t');
+    if (t === 0) { showError('v-result','El tiempo no puede ser 0 (división por cero).'); return; }
+    showResult('v-result', d / t, 'm/s', 'v = d / t = ' + d + ' / ' + t);
+  }
+
+  // ── 2. ACELERACION ──────────────────────────────────────
+  function calcAceleracion() {
+    if (!validateInputs(['a-vf','a-vi','a-t'])) { showError('a-result','Todos los campos son obligatorios.'); return; }
+    const vf = getVal('a-vf'), vi = getVal('a-vi'), t = getVal('a-t');
+    if (t === 0) { showError('a-result','El tiempo no puede ser 0 (división por cero).'); return; }
+    showResult('a-result', (vf - vi) / t, 'm/s²', 'a = (vf - vi) / Δt = (' + vf + ' - ' + vi + ') / ' + t);
+  }
+
+  // ── 3. FUERZA ───────────────────────────────────────────
+  function calcFuerza() {
+    if (!validateInputs(['f-m','f-a'])) { showError('f-result','Todos los campos son obligatorios.'); return; }
+    const m = getVal('f-m'), a = getVal('f-a');
+    showResult('f-result', m * a, 'N (Newton)', 'F = m · a = ' + m + ' × ' + a);
+  }
+
+  // ── 4. TRABAJO ──────────────────────────────────────────
+  function calcTrabajo() {
+    if (!validateInputs(['w-f','w-d','w-ang'])) { showError('w-result','Todos los campos son obligatorios.'); return; }
+    const F = getVal('w-f'), d = getVal('w-d'), ang = getVal('w-ang');
+    const rad = ang * Math.PI / 180;
+    showResult('w-result', F * d * Math.cos(rad), 'J (Joule)', 'W = F · d · cos(' + ang + '°) = ' + F + ' × ' + d + ' × cos(' + ang + '°)');
+  }
+
+  // ── 5. ENERGIA CINETICA ─────────────────────────────────
+  function calcEcinetica() {
+    if (!validateInputs(['k-m','k-v'])) { showError('k-result','Todos los campos son obligatorios.'); return; }
+    const m = getVal('k-m'), v = getVal('k-v');
+    showResult('k-result', 0.5 * m * v * v, 'J (Joule)', 'K = ½ · m · v² = 0.5 × ' + m + ' × ' + v + '²');
+  }
+
+  // ── 6. ENERGIA POTENCIAL ────────────────────────────────
+  function calcEpotencial() {
+    if (!validateInputs(['u-m','u-g','u-h'])) { showError('u-result','Todos los campos son obligatorios.'); return; }
+    const m = getVal('u-m'), g = getVal('u-g'), h = getVal('u-h');
+    showResult('u-result', m * g * h, 'J (Joule)', 'U = m · g · h = ' + m + ' × ' + g + ' × ' + h);
+  }
+
+  // ── 7. DENSIDAD ─────────────────────────────────────────
+  function calcDensidad() {
+    if (!validateInputs(['d-m','d-v'])) { showError('d-result','Todos los campos son obligatorios.'); return; }
+    const m = getVal('d-m'), v = getVal('d-v');
+    if (v === 0) { showError('d-result','El volumen no puede ser 0 (división por cero).'); return; }
+    showResult('d-result', m / v, 'kg/m³', 'ρ = m / V = ' + m + ' / ' + v);
+  }
+
+  // ── 8. PRESION ──────────────────────────────────────────
+  function calcPresion() {
+    if (!validateInputs(['p-f','p-a'])) { showError('p-result','Todos los campos son obligatorios.'); return; }
+    const F = getVal('p-f'), A = getVal('p-a');
+    if (A === 0) { showError('p-result','El área no puede ser 0 (división por cero).'); return; }
+    showResult('p-result', F / A, 'Pa (Pascal)', 'P = F / A = ' + F + ' / ' + A);
+  }
+
+  // ── 9. CARGA ELECTRICA ──────────────────────────────────
+  function calcCarga() {
+    if (!validateInputs(['q-i','q-t'])) { showError('q-result','Todos los campos son obligatorios.'); return; }
+    const I = getVal('q-i'), t = getVal('q-t');
+    showResult('q-result', I * t, 'C (Coulomb)', 'q = I · t = ' + I + ' × ' + t);
+  }
+
+  // ── 10. LEY DE OHM ──────────────────────────────────────
+  function calcOhm() {
+    if (!validateInputs(['o-i','o-r'])) { showError('o-result','Todos los campos son obligatorios.'); return; }
+    const I = getVal('o-i'), R = getVal('o-r');
+    showResult('o-result', I * R, 'V (Volt)', 'V = I · R = ' + I + ' × ' + R);
+  }
+
+  // ── TABS ────────────────────────────────────────────────
+  function switchTab(tab) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+    document.getElementById('tab-' + tab).classList.add('active');
+    document.getElementById('content-' + tab).classList.add('active');
+  }
+
+  // ── TOAST ───────────────────────────────────────────────
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg || '✓ Copiado al portapapeles';
+    t.classList.add('show');
+    setTimeout(function() { t.classList.remove('show'); }, 2500);
+  }
+
+  // ── COPIAR SNIPPET ──────────────────────────────────────
+  function copySnippet(btn, text) {
+    navigator.clipboard.writeText(text).then(function() {
+      btn.textContent = '✓ Copiado';
+      setTimeout(function() { btn.textContent = 'Copiar'; }, 2000);
+      showToast('✓ Comando copiado');
+    });
+  }
+
+  // ── COPIAR README ───────────────────────────────────────
+  function copyReadme() {
+    const readme =
+`# Calculadora de Magnitudes Físicas
+
+## Información del Estudiante
+- **Nombre:** Tu Nombre Completo
+- **Programa:** Ingeniería de Software
+- **Materia:** Construcción de Algoritmos
+
+## Descripción
+Calculadora web que implementa 10 magnitudes físicas fundamentales usando HTML, CSS y JavaScript. Incluye validación de datos y presentación de resultados.
+
+## Fórmulas incluidas
+1. Velocidad (v = d / t)
+2. Aceleración (a = Δv / Δt)
+3. Fuerza (F = m · a)
+4. Trabajo (W = F · d · cos θ)
+5. Energía Cinética (K = ½mv²)
+6. Energía Potencial Gravitatoria (U = m·g·h)
+7. Densidad (ρ = m / V)
+8. Presión (P = F / A)
+9. Carga Eléctrica (q = I · t)
+10. Ley de Ohm (V = I · R)
+
+## Instrucciones para ejecutar
+1. Clona el repositorio o descarga los archivos
+2. Abre \`index.html\` en cualquier navegador web moderno (Chrome, Firefox, Edge)
+3. No requiere instalación adicional ni servidor
+
+## Tecnologías utilizadas
+- HTML5
+- CSS3
+- JavaScript (Vanilla)`;
+
+    navigator.clipboard.writeText(readme).then(function() {
+      showToast('✓ README copiado — pégalo en GitHub');
+    });
+  }
+
+  // ── Permitir Enter en inputs ────────────────────────────
+  document.querySelectorAll('.calc-input').forEach(function(input) {
+    input.addEventListener('keydown', function(e) {
+      if (e.key === 'Enter') {
+        const btn = this.closest('.card-body').querySelector('.calc-btn');
+        if (btn) btn.click();
+      }
+    });
+  });
+</script>
+</body>
+</html>
