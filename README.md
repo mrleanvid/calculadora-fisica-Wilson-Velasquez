@@ -104,6 +104,6 @@ link: https://mrleanvid.github.io/calculadora-fisica-Wilson-Velasquez/
 
 ## 📅 Información de entrega
 
-- **Fecha límite:** Jueves 22 de mayo, 22:00 hrs
+- **Fecha límite:** ---
 - **Materia:** Construcción de Algoritmos — Segundo Parcial
 - **Programa:** Ingeniería de Software — Primer Semestre
